@@ -1,0 +1,332 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { MapPin, ArrowRight, Volume2, VolumeX, Eye, EyeOff, Sparkles, Navigation } from 'lucide-react';
+
+export default function App() {
+  const [isMuted, setIsMuted] = useState(true);
+  const [futureMode, setFutureMode] = useState(false);
+  const cursorRef = useRef(null);
+
+  // Custom Cursor Logic
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (cursorRef.current) {
+        cursorRef.current.style.transform = `translate3d(${e.clientX - 16}px, ${e.clientY - 16}px, 0)`;
+      }
+    };
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
+  // Scroll Reveal Logic
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="bg-zinc-950 text-zinc-200 min-h-screen font-sans overflow-x-hidden selection:bg-emerald-500/30">
+      {/* CSS Styles for animations, grain, and typography */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Noise Overlay */
+        .bg-noise {
+          position: fixed;
+          top: 0; left: 0; width: 100vw; height: 100vh;
+          pointer-events: none;
+          z-index: 50;
+          opacity: 0.04;
+          background: url('data:image/svg+xml;utf8,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+        }
+
+        /* Scroll Reveals */
+        .reveal { opacity: 0; transform: translateY(40px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .reveal-delay-1 { transition-delay: 100ms; }
+        .reveal-delay-2 { transition-delay: 200ms; }
+        .reveal-delay-3 { transition-delay: 300ms; }
+
+        /* Cinematic Zoom */
+        @keyframes subtleZoom {
+          0% { transform: scale(1.05); }
+          100% { transform: scale(1); }
+        }
+        .animate-zoom { animation: subtleZoom 10s ease-out forwards; }
+        
+        /* Text Outline/Distortion Vibe */
+        .text-outline {
+          color: transparent;
+          -webkit-text-stroke: 1px rgba(255, 255, 255, 0.2);
+          transition: all 0.3s ease;
+        }
+        .text-outline:hover { color: rgba(255, 255, 255, 0.8); -webkit-text-stroke: 1px transparent; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+      `}</style>
+
+      <div className="bg-noise"></div>
+
+      {/* Custom Cursor */}
+      <div 
+        ref={cursorRef} 
+        className="fixed top-0 left-0 w-8 h-8 rounded-full border border-white/40 pointer-events-none z-[100] mix-blend-difference hidden md:block transition-transform duration-100 ease-out"
+        style={{ willChange: 'transform' }}
+      >
+        <div className="absolute top-1/2 left-1/2 w-1 h-1 bg-white rounded-full -translate-x-1/2 -translate-y-1/2"></div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="fixed top-0 left-0 w-full p-6 md:p-10 flex justify-between items-center z-40 mix-blend-difference">
+        <div className="text-xl font-bold tracking-tighter uppercase flex items-center gap-2">
+          <MapPin size={20} /> BB.
+        </div>
+        <button 
+          onClick={() => setIsMuted(!isMuted)}
+          className="text-sm font-medium uppercase tracking-widest flex items-center gap-2 hover:opacity-70 transition-opacity"
+        >
+          {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+          Sound
+        </button>
+      </nav>
+
+      {/* 1. HERO SECTION */}
+      <section className="relative h-screen w-full flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 bg-black/40 z-10"></div>
+        <img 
+          src="https://images.unsplash.com/photo-1518242007554-4a572a15f013?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80" 
+          alt="Moody Foggy Landscape" 
+          className="absolute inset-0 w-full h-full object-cover animate-zoom opacity-70"
+        />
+        
+        <div className="relative z-20 flex flex-col items-center text-center px-4 w-full max-w-5xl">
+          <p className="reveal text-xs md:text-sm uppercase tracking-[0.3em] mb-6 text-zinc-400">Böblingen</p>
+          <h1 className="reveal reveal-delay-1 text-5xl md:text-8xl lg:text-[8rem] font-black tracking-tighter leading-[0.9] mb-8">
+            NOT PERFECT.<br />
+            <span className="text-outline italic font-serif">STILL HOME.</span>
+          </h1>
+          <p className="reveal reveal-delay-2 text-lg md:text-2xl text-zinc-400 max-w-2xl font-light">
+            An unexpectedly real city. A bit messy, a bit grey, but hiding a heartbeat you just have to look closer to find.
+          </p>
+          
+          <a href="#reviews" className="reveal reveal-delay-3 mt-16 group flex items-center gap-3 text-sm uppercase tracking-widest border border-white/20 px-8 py-4 rounded-full hover:bg-white hover:text-black transition-all duration-300">
+            Explore the reality <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
+          </a>
+        </div>
+
+        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 opacity-50">
+          <span className="text-[10px] uppercase tracking-widest">Scroll</span>
+          <div className="w-px h-12 bg-gradient-to-b from-white to-transparent"></div>
+        </div>
+      </section>
+
+      {/* 2. REAL VOICES (Reviews Section) */}
+      <section id="reviews" className="py-32 px-6 md:px-12 max-w-7xl mx-auto">
+        <div className="mb-24 md:text-center">
+          <h2 className="reveal text-4xl md:text-6xl font-bold tracking-tighter mb-4">THE REAL VOICES</h2>
+          <p className="reveal reveal-delay-1 text-zinc-500 max-w-xl md:mx-auto">We don't do tourism clichés. We listen to what the streets actually say. The good, the bad, and the deeply emotional.</p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-12 md:gap-24 relative">
+          {/* Vertical Divider Line */}
+          <div className="hidden md:block absolute top-0 left-1/2 w-px h-full bg-zinc-800 -translate-x-1/2"></div>
+
+          {/* Left: The Critical */}
+          <div className="space-y-16">
+            <h3 className="reveal text-xs uppercase tracking-[0.2em] text-zinc-600 mb-8 border-b border-zinc-800 pb-4">The Critics</h3>
+            
+            <div className="reveal">
+              <p className="text-2xl md:text-3xl font-serif italic text-zinc-500">"Not the most beautiful city..."</p>
+              <span className="text-xs text-zinc-700 mt-2 block">— Local Guide Review</span>
+            </div>
+            <div className="reveal">
+              <p className="text-2xl md:text-3xl font-serif italic text-zinc-500">"Könnte mehr aus sich machen. Ein bisschen viel Beton."</p>
+              <span className="text-xs text-zinc-700 mt-2 block">— Visitor from Stuttgart</span>
+            </div>
+            <div className="reveal">
+              <p className="text-2xl md:text-3xl font-serif italic text-zinc-500">"A bit grey in the winter."</p>
+              <span className="text-xs text-zinc-700 mt-2 block">— Expat Forum</span>
+            </div>
+          </div>
+
+          {/* Right: The Emotional */}
+          <div className="space-y-16 md:mt-24">
+            <h3 className="reveal text-xs uppercase tracking-[0.2em] text-emerald-500/50 mb-8 border-b border-zinc-800 pb-4">The Lovers</h3>
+
+            <div className="reveal">
+              <p className="text-2xl md:text-4xl font-bold tracking-tight text-zinc-100">"Meine heiß geliebte Stadt! Man muss sie nur verstehen."</p>
+              <span className="text-xs text-emerald-500/70 mt-2 block">— Born & Raised</span>
+            </div>
+            <div className="reveal">
+              <p className="text-2xl md:text-4xl font-bold tracking-tight text-zinc-100">"A very nice place to live. The lakes at sunset are unmatched."</p>
+              <span className="text-xs text-emerald-500/70 mt-2 block">— Resident of 10 years</span>
+            </div>
+             <div className="reveal">
+              <p className="text-2xl md:text-4xl font-bold tracking-tight text-zinc-100">"The forest right next to the industry. It's a weird, perfect balance."</p>
+              <span className="text-xs text-emerald-500/70 mt-2 block">— Weekend Hiker</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. HIDDEN GEMS */}
+      <section className="py-32 bg-zinc-900/50 relative">
+        <div className="max-w-7xl mx-auto px-6 md:px-12">
+          <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+            <div>
+              <h2 className="reveal text-4xl md:text-6xl font-bold tracking-tighter mb-4">YOU JUST HAVE TO<br/>LOOK CLOSER.</h2>
+              <p className="reveal text-zinc-400 max-w-md">Beyond the concrete, there are spaces that breathe. Water, nature, and weird little cultural pockets.</p>
+            </div>
+            <a href="#" className="reveal hidden md:flex items-center gap-2 text-sm uppercase tracking-widest text-zinc-400 hover:text-white transition-colors">
+              View Map <Navigation size={16} />
+            </a>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+            {/* Gem 1 */}
+            <div className="reveal md:col-span-8 group relative overflow-hidden rounded-2xl aspect-video md:aspect-auto md:h-[500px]">
+              <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-colors z-10 duration-500"></div>
+              <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Lakes" className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out" />
+              <div className="absolute bottom-0 left-0 p-8 z-20">
+                <p className="text-xs uppercase tracking-widest mb-2 opacity-80">The Heartbeat</p>
+                <h3 className="text-3xl font-bold tracking-tight">Oberer & Unterer See</h3>
+              </div>
+            </div>
+
+            {/* Gem 2 */}
+            <div className="reveal md:col-span-4 group relative overflow-hidden rounded-2xl aspect-square md:h-[500px]">
+              <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors z-10 duration-500"></div>
+              <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Schönbuch" className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out" />
+              <div className="absolute bottom-0 left-0 p-8 z-20">
+                <p className="text-xs uppercase tracking-widest mb-2 opacity-80">The Escape</p>
+                <h3 className="text-2xl font-bold tracking-tight">Schönbuch Nature</h3>
+              </div>
+            </div>
+
+            {/* Gem 3 */}
+            <div className="reveal md:col-span-4 group relative overflow-hidden rounded-2xl aspect-square md:h-[400px]">
+              <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors z-10 duration-500"></div>
+              <img src="https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Fleischermuseum" className="absolute inset-0 w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out" />
+              <div className="absolute bottom-0 left-0 p-8 z-20">
+                <p className="text-xs uppercase tracking-widest mb-2 opacity-80">The Weird</p>
+                <h3 className="text-2xl font-bold tracking-tight">Fleischermuseum</h3>
+              </div>
+            </div>
+
+            {/* Gem 4 */}
+            <div className="reveal md:col-span-8 group relative overflow-hidden rounded-2xl aspect-video md:aspect-auto md:h-[400px] bg-zinc-900 flex items-center justify-center border border-zinc-800">
+              <div className="text-center p-8 z-20">
+                <Sparkles className="mx-auto mb-4 text-zinc-600" size={32} />
+                <h3 className="text-2xl font-bold tracking-tight mb-2">And the hidden corners...</h3>
+                <p className="text-zinc-500 text-sm">Stadtkirche, Langer See, and the little alleys no one talks about.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. POTENTIAL / FUTURE SECTION */}
+      <section className="py-32 px-6 md:px-12 relative overflow-hidden">
+        <div className="max-w-5xl mx-auto relative z-20">
+          <div className="text-center mb-16">
+            <h2 className="reveal text-4xl md:text-6xl font-bold tracking-tighter mb-4">UNTAPPED POTENTIAL</h2>
+            <p className="reveal text-zinc-400 max-w-xl mx-auto">Böblingen is a canvas. It’s what we make it. Toggle below to see the vision for the Künstlerviertel.</p>
+          </div>
+
+          <div className="reveal relative w-full aspect-[4/5] md:aspect-[21/9] rounded-3xl overflow-hidden shadow-2xl ring-1 ring-white/10">
+            {/* The Image Toggle */}
+            <div className="absolute inset-0 transition-opacity duration-1000 ease-in-out" style={{ opacity: futureMode ? 0 : 1 }}>
+              <div className="absolute inset-0 bg-black/40 z-10"></div>
+              <img src="https://images.unsplash.com/photo-1449844908441-8829872d2607?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" alt="Current Gritty Street" className="w-full h-full object-cover filter grayscale" />
+            </div>
+            
+            <div className="absolute inset-0 transition-opacity duration-1000 ease-in-out" style={{ opacity: futureMode ? 1 : 0 }}>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10"></div>
+              <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80" alt="Future Vibrant Street" className="w-full h-full object-cover" />
+            </div>
+
+            {/* UI Overlay */}
+            <div className="absolute inset-0 z-20 flex flex-col justify-between p-8 md:p-12">
+              <div className="flex justify-between items-start">
+                <span className="px-4 py-2 rounded-full bg-black/50 backdrop-blur-md border border-white/10 text-xs font-medium uppercase tracking-widest">
+                  {futureMode ? 'Vision: 2028' : 'Reality: Today'}
+                </span>
+              </div>
+
+              <div className="flex flex-col md:flex-row justify-between items-end gap-8">
+                <div className="max-w-md">
+                  <h3 className="text-3xl font-bold mb-2 transition-all duration-500">
+                    {futureMode ? 'Revived Künstlerviertel' : 'The Empty Concrete'}
+                  </h3>
+                  <p className="text-sm text-zinc-300 transition-all duration-500">
+                    {futureMode ? 'Cafés, wine bars, creative spaces, and life spilling onto the streets after 6 PM.' : 'Spaces waiting for an idea. Silent facades that could be so much more.'}
+                  </p>
+                </div>
+
+                {/* Glassmorphic Toggle Button */}
+                <button 
+                  onClick={() => setFutureMode(!futureMode)}
+                  className="flex items-center gap-3 px-6 py-4 rounded-full bg-white/10 backdrop-blur-lg border border-white/20 hover:bg-white/20 transition-all"
+                >
+                  {futureMode ? <EyeOff size={18} /> : <Eye size={18} />}
+                  <span className="text-sm font-semibold uppercase tracking-wider">Toggle Vision</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. LIFESTYLE SECTION */}
+      <section className="py-24 border-t border-white/10">
+        <div className="max-w-7xl mx-auto px-6 md:px-12 grid md:grid-cols-2 gap-16 items-center">
+          <div className="order-2 md:order-1 relative aspect-[3/4] md:aspect-square rounded-2xl overflow-hidden">
+             <img src="https://images.unsplash.com/photo-1524178232363-1fb2b075b655?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" alt="People gathering" className="w-full h-full object-cover filter brightness-75 contrast-125 grayscale" />
+          </div>
+          <div className="order-1 md:order-2 space-y-8">
+            <h2 className="reveal text-4xl md:text-5xl font-bold tracking-tighter">COMMUNITY<br/>OVER CLICHÉS.</h2>
+            <p className="reveal reveal-delay-1 text-lg text-zinc-400 font-light leading-relaxed">
+              Living here isn't about bragging rights. It's about a calm environment, high living quality, and a quiet community feeling that creeps up on you and stays.
+            </p>
+            <ul className="reveal reveal-delay-2 space-y-4 pt-4 border-t border-zinc-800">
+              <li className="flex items-center gap-4 text-zinc-300"><div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> High quality of living</li>
+              <li className="flex items-center gap-4 text-zinc-300"><div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> Nature within walking distance</li>
+              <li className="flex items-center gap-4 text-zinc-300"><div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div> Economic strength minus the chaos</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* 6. MINIMAL FOOTER */}
+      <footer className="py-32 px-6 md:px-12 text-center bg-zinc-950 relative overflow-hidden">
+        {/* Huge background text */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full text-[15vw] font-black tracking-tighter text-zinc-900 pointer-events-none select-none">
+          BÖBLINGEN
+        </div>
+        
+        <div className="relative z-10 flex flex-col items-center">
+          <h2 className="text-3xl md:text-5xl font-serif italic mb-8">Böblingen is what you make it.</h2>
+          <div className="flex gap-6 mb-16">
+            <a href="#" className="text-sm uppercase tracking-widest text-zinc-500 hover:text-white transition-colors">Instagram</a>
+            <a href="#" className="text-sm uppercase tracking-widest text-zinc-500 hover:text-white transition-colors">Manifesto</a>
+            <a href="#" className="text-sm uppercase tracking-widest text-zinc-500 hover:text-white transition-colors">Contact</a>
+          </div>
+          <p className="text-xs text-zinc-700 uppercase tracking-[0.2em]">© {new Date().getFullYear()} Unexpectedly Real.</p>
+        </div>
+      </footer>
+    </div>
+  );
+}
